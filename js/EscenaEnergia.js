@@ -469,133 +469,64 @@ class EscenaEnergia extends Phaser.Scene {
             'arbol_2_sala_b',
             'arbol_3_sala_b'
         ];
+        const posicionesArboles = [315, 346, 378, 410, 442, 474, 506, 538, 570, 602, 634, 665];
 
-        // Determinar exactamente entre 3 y 4 posiciones aleatorias para las turbinas en total
-        const totalTurbinas = Phaser.Math.Between(3, 4);
-        const posicionesXPosibles = [];
-        for (let x = 230; x <= 720; x += 55) {
-            posicionesXPosibles.push(x + Phaser.Math.Between(-15, 15));
-        }
-        Phaser.Utils.Array.Shuffle(posicionesXPosibles);
-        const posicionesTurbinas = posicionesXPosibles.slice(0, totalTurbinas);
-        let turbinasRestantes = totalTurbinas;
-
-        // Capa 1: Colina lejana y alta (Y: 204 a 226) - Máxima densidad en la línea del horizonte
-        for (let x = 200; x <= 750; x += Phaser.Math.Between(10, 45)) {
-            const y = Phaser.Math.Between(225, 255);
-            const flip = Phaser.Math.Between(0, 1) === 1;
-            const alpha = Phaser.Math.FloatBetween(0.85, 0.95);
-
-            // Verificar si este punto coincide con una de las turbinas elegidas (máximo 4 en total)
-            const indexTurbina = posicionesTurbinas.findIndex(tx => Math.abs(tx - x) < 26);
-            const esTurbina = indexTurbina !== -1 && turbinasRestantes > 0 && this.textures.exists('turbina_eolica');
-
-            if (esTurbina) {
-                posicionesTurbinas.splice(indexTurbina, 1);
-                turbinasRestantes--;
-
-                const tamanoT = Phaser.Math.Between(85, 105);
-                const turbina = this.add.sprite(x, y + 4, 'turbina_eolica')
+        if (this.textures.exists('turbina_eolica')) {
+            const totalTurbinas = Phaser.Math.Between(3, 4);
+            const posicionesTurbinas = Phaser.Utils.Array.Shuffle([345, 405, 465, 525, 585, 635]);
+            for (const x of posicionesTurbinas.slice(0, totalTurbinas)) {
+                const y = Phaser.Math.Between(280, 310);
+                const tamanoT = Phaser.Math.Between(155, 175);
+                const turbina = this.add.sprite(x, y, 'turbina_eolica')
                     .setDisplaySize(tamanoT, tamanoT)
                     .setOrigin(0.5, 0.87)
-                    .setAlpha(alpha)
-                    .setDepth(1 + y * 0.001);
+                    .setAlpha(Phaser.Math.FloatBetween(0.85, 0.95))
+                    .setDepth(1);
 
                 if (this.anims.exists('anim_turbina_girando')) {
                     turbina.play('anim_turbina_girando');
                 }
 
                 this.grupoArbolesFondo.add(turbina);
-            } else {
-                const clave = Phaser.Utils.Array.GetRandom(clavesArboles);
-                const ancho = Phaser.Math.Between(34, 48);
-                const alto = Phaser.Math.Between(44, 64);
-
-                const arbol = this.add.image(x, y, clave)
-                    .setDisplaySize(ancho, alto)
-                    .setOrigin(0.5, 1)
-                    .setFlipX(flip)
-                    .setAlpha(alpha)
-                    .setDepth(1 + y * 0.001);
-
-                // Oscilación suave en colina lejana
-                if (Phaser.Math.Between(0, 1) === 0) {
-                    const anguloMax = Phaser.Math.FloatBetween(1.8, 3.2);
-                    this.tweens.add({
-                        targets: arbol,
-                        angle: { from: -anguloMax, to: anguloMax },
-                        duration: Phaser.Math.Between(1800, 2800),
-                        yoyo: true,
-                        repeat: -1,
-                        ease: 'Sine.easeInOut',
-                        delay: Phaser.Math.Between(0, 1200)
-                    });
-                }
-
-                this.grupoArbolesFondo.add(arbol);
             }
         }
 
-        // Capa 2: Pendiente intermedia (Y: 226 a 250) - Gran densidad de follaje con suave oscilación
-        for (let x = 220; x <= 730; x += Phaser.Math.Between(15, 45)) {
+        // Capa 2: Pendiente intermedia con suave oscilación.
+        for (const x of posicionesArboles) {
             const y = Phaser.Math.Between(260, 285);
             const flip = Phaser.Math.Between(0, 1) === 1;
             const alpha = Phaser.Math.FloatBetween(0.88, 0.98);
 
-            // Si aún quedan turbinas pendientes por colocar de las 4 máximas
-            const indexTurbina = posicionesTurbinas.findIndex(tx => Math.abs(tx - x) < 26);
-            const esTurbina = indexTurbina !== -1 && turbinasRestantes > 0 && this.textures.exists('turbina_eolica');
+            const clave = Phaser.Utils.Array.GetRandom(clavesArboles);
+            const ancho = Phaser.Math.Between(50, 72);
+            const alto = Phaser.Math.Between(64, 90);
 
-            if (esTurbina) {
-                posicionesTurbinas.splice(indexTurbina, 1);
-                turbinasRestantes--;
+            const arbol = this.add.image(x, y, clave)
+                .setDisplaySize(ancho, alto)
+                .setOrigin(0.5, 1)
+                .setFlipX(flip)
+                .setAlpha(alpha)
+                .setDepth(1 + y * 0.001);
 
-                const tamanoT = Phaser.Math.Between(110, 130);
-                const turbina = this.add.sprite(x, y + 6, 'turbina_eolica')
-                    .setDisplaySize(tamanoT, tamanoT)
-                    .setOrigin(0.5, 0.87)
-                    .setAlpha(alpha)
-                    .setDepth(1 + y * 0.001);
+            // Brisa visible en árboles intermedios
+            const anguloMax = Phaser.Math.FloatBetween(2.5, 4.5);
+            this.tweens.add({
+                targets: arbol,
+                angle: { from: -anguloMax, to: anguloMax },
+                duration: Phaser.Math.Between(1600, 2400),
+                yoyo: true,
+                repeat: -1,
+                ease: 'Sine.easeInOut',
+                delay: Phaser.Math.Between(0, 1000)
+            });
 
-                if (this.anims.exists('anim_turbina_girando')) {
-                    turbina.play('anim_turbina_girando');
-                }
-
-                this.grupoArbolesFondo.add(turbina);
-            } else {
-                const clave = Phaser.Utils.Array.GetRandom(clavesArboles);
-                const ancho = Phaser.Math.Between(50, 72);
-                const alto = Phaser.Math.Between(64, 90);
-
-                const arbol = this.add.image(x, y, clave)
-                    .setDisplaySize(ancho, alto)
-                    .setOrigin(0.5, 1)
-                    .setFlipX(flip)
-                    .setAlpha(alpha)
-                    .setDepth(1 + y * 0.001);
-
-                // Brisa visible en árboles intermedios
-                const anguloMax = Phaser.Math.FloatBetween(2.5, 4.5);
-                this.tweens.add({
-                    targets: arbol,
-                    angle: { from: -anguloMax, to: anguloMax },
-                    duration: Phaser.Math.Between(1600, 2400),
-                    yoyo: true,
-                    repeat: -1,
-                    ease: 'Sine.easeInOut',
-                    delay: Phaser.Math.Between(0, 1000)
-                });
-
-                this.grupoArbolesFondo.add(arbol);
-            }
+            this.grupoArbolesFondo.add(arbol);
         }
 
-        // Capa 3: Ribera cercana al agua (Y: 250 a 275) - Árboles frondosos de primer plano
-        // Los arboles son definidos por las variables x, y, ancho, alto
-        // flip: 0 no voltea el arbol, 1 voltea el arbol horizontalmente
-        // alpha: opacidad del arbol  
-
-        for (let x = 220; x <= 765; x += Phaser.Math.Between(25, 35)) {
+        // Capa 3: Ribera cercana al agua.
+        // Ningún tronco se coloca sobre la piedra, entre x=398 y x=449.
+        const posicionesArbolesRibera = [304, 326, 348, 370, 392, 455, 479, 504, 529, 553, 578, 602, 627, 651, 676];
+        for (const x of posicionesArbolesRibera) {
             const clave = Phaser.Utils.Array.GetRandom(clavesArboles);
             const y = Phaser.Math.Between(300, 320);
             const ancho = Phaser.Math.Between(60, 92);
@@ -1676,53 +1607,51 @@ class EscenaEnergia extends Phaser.Scene {
     }
 
     mostrarBannerBienvenida() {
-        const banner = this.add.container(500, 290).setDepth(150);
+        const banner = this.add.container(500, 360).setDepth(150);
 
         const fondo = this.add.graphics();
         // Sombra de fondo
         fondo.fillStyle(0x020611, 0.7);
-        fondo.fillRoundedRect(-365, -115, 730, 230, 20);
+        fondo.fillRoundedRect(-445, -175, 890, 360, 20);
         // Cuerpo principal de la tarjeta
         fondo.fillStyle(0x060f1c, 0.96);
-        fondo.fillRoundedRect(-360, -115, 720, 230, 18);
+        fondo.fillRoundedRect(-440, -180, 880, 360, 18);
         fondo.lineStyle(3, 0x00f2fe, 1);
-        fondo.strokeRoundedRect(-360, -115, 720, 230, 18);
+        fondo.strokeRoundedRect(-440, -180, 880, 360, 18);
         // Borde interior sutil
         fondo.lineStyle(1, 0x00f2fe, 0.35);
-        fondo.strokeRoundedRect(-354, -109, 708, 218, 14);
+        fondo.strokeRoundedRect(-432, -172, 864, 344, 14);
 
-        const t1 = this.add.text(0, -72, '⚡ SALA ENERGÍA: PRESA HIDROELÉCTRICA ⚡', {
-            fontFamily: '"Press Start 2P", monospace',
-            fontSize: '14px',
+        const t1 = this.add.text(0, -122, 'Sala Energía · Presa hidroeléctrica', {
+            fontFamily: 'Outfit, sans-serif',
+            fontSize: '40px',
+            fontStyle: 'bold',
             color: '#00f2fe'
         }).setOrigin(0.5);
 
         const t2 = this.add.text(0, -2,
-            'Haz click en la basura que arrastra la corriente para limpiarla.\n' +
+            'Haz clic o toca la basura que arrastra la corriente.\n' +
             'No dejes que llegue a la presa o se atascarán las turbinas.\n' +
             'Tu barra de energía empieza al 50%. ¡Mantenla arriba!', {
             fontFamily: 'Outfit, sans-serif',
-            fontSize: '19px',
+            fontSize: '28px',
             color: '#f8fafc',
             align: 'center',
-            lineSpacing: 8
+            lineSpacing: 10,
+            wordWrap: { width: 800 }
         }).setOrigin(0.5);
 
-        const t3 = this.add.text(0, 74, '[ HAZ CLICK EN CUALQUIER LADO PARA COMENZAR ]', {
-            fontFamily: '"Press Start 2P", monospace',
-            fontSize: '11px',
-            color: '#7ed957'
+        const t3 = this.add.text(0, 119, [
+            'Haz clic o toca cualquier parte para empezar.',
+            'También puedes pulsar Enter o Espacio.'
+        ], {
+            fontFamily: 'Outfit, sans-serif',
+            fontSize: '25px',
+            fontStyle: 'bold',
+            color: '#b7f58d',
+            align: 'center',
+            lineSpacing: 5
         }).setOrigin(0.5);
-
-        // Animación de pulso sutil para el texto de inicio
-        this.tweens.add({
-            targets: t3,
-            alpha: 0.45,
-            duration: 650,
-            yoyo: true,
-            repeat: -1,
-            ease: 'Sine.easeInOut'
-        });
 
         banner.add([fondo, t1, t2, t3]);
 

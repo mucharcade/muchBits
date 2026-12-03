@@ -1,3 +1,5 @@
+const salidaSalaBiodiversidad = { x: 775, y: 535 };
+
 class EscenaJuego extends Phaser.Scene {
     constructor() {
         super({ key: 'EscenaJuego' });
@@ -8,8 +10,8 @@ class EscenaJuego extends Phaser.Scene {
         let pos = (data && data.posInicial) ? data.posInicial : null;
         // Mapeo retrocompatible si una escena regresa con coordenadas del mapa antiguo
         if (pos) {
-            if (pos.x === 710 && pos.y === 560) {
-                pos = { x: 810, y: 535 }; // Regreso de Sala A (Biodiversidad)
+            if ((pos.x === 710 && pos.y === 560) || (pos.x === 810 && pos.y === 535)) {
+                pos = salidaSalaBiodiversidad;
             } else if (pos.x === 725 && (pos.y === 460 || pos.y === 465)) {
                 pos = { x: 900, y: 455 }; // Regreso de Sala B (Energía)
             } else if (pos.x === 512 && pos.y === 510) {
@@ -20,7 +22,7 @@ class EscenaJuego extends Phaser.Scene {
                 if (pos.x >= 1500) {
                     pos = { x: 900, y: 455 }; // Regreso de Sala B (Energía)
                 } else if (pos.x >= 1200) {
-                    pos = { x: 810, y: 535 }; // Regreso de Sala A (Biodiversidad)
+                    pos = salidaSalaBiodiversidad;
                 } else if (pos.x >= 600) {
                     pos = { x: 540, y: 535 }; // Regreso de Sala C (Sustentabilidad)
                 } else {
@@ -34,7 +36,7 @@ class EscenaJuego extends Phaser.Scene {
 
     preload() {
         // Cargar mapa y salas de la carpeta pictures/mapa
-        this.load.image('mapa_fondo', 'pictures/mapa/mapa.jpg');
+        this.load.image('mapa_fondo', 'pictures/mapa/mapa_cercado.png');
         this.load.image('sala_dino_img', 'pictures/mapa/Sala Dino.png');
         this.load.image('sala_a_img', 'pictures/mapa/Sala A.png');
         this.load.image('sala_b_img', 'pictures/mapa/Sala B.png');
@@ -66,7 +68,7 @@ class EscenaJuego extends Phaser.Scene {
         this.physics.world.setBounds(0, 0, anchoMundo, altoMundo);
         this.cameras.main.setBounds(0, 0, anchoMundo, altoMundo);
 
-        // Fondo del mapa con pasto y caminos integrados (pictures/mapa/Pasto y camino.png)
+        // Fondo del mapa con caminos y cercas integrados.
         this.add.image(anchoMundo / 2, altoMundo / 2, 'mapa_fondo')
             .setDisplaySize(anchoMundo, altoMundo)
             .setDepth(0);
@@ -101,6 +103,17 @@ class EscenaJuego extends Phaser.Scene {
             stroke: '#000000',
             strokeThickness: 3
         }).setOrigin(0.5).setDepth(3);
+        for (let nivel = 1; nivel <= 3; nivel++) {
+            const completado = localStorage.getItem(`muchbits-sustentable-nivel-${nivel}-completado`) === '1';
+            this.add.text(540 + (nivel - 2) * 36, 215, '★', {
+                fontSize: '28px',
+                color: completado ? '#ffc400' : '#626b77',
+                fontStyle: 'bold',
+                fontFamily: 'Arial, sans-serif',
+                stroke: '#18202b',
+                strokeThickness: 4
+            }).setOrigin(0.5).setDepth(3);
+        }
 
         // 3. SALA DE ENERGÍA (Presa hidroeléctrica al este)
         this.add.image(900, 310, 'sala_b_img')
@@ -131,7 +144,7 @@ class EscenaJuego extends Phaser.Scene {
         }).setOrigin(0.5).setDepth(3);
 
         // =========================================================================
-        // COLISIONES SÓLIDAS PARA LOS EDIFICIOS
+        // COLISIONES SÓLIDAS PARA LOS EDIFICIOS Y LA CERCA
         // =========================================================================
         let colisionDino = this.add.zone(320, 95, 216, 70); // (x, y, ancho, alto)
         this.physics.add.existing(colisionDino, true);
@@ -149,7 +162,8 @@ class EscenaJuego extends Phaser.Scene {
             colisionDino,
             colisionC,
             colisionB,
-            colisionA
+            colisionA,
+            ...this.crearColisionesCerca(anchoMundo, altoMundo)
         ]);
 
         // =========================================================================
@@ -171,7 +185,7 @@ class EscenaJuego extends Phaser.Scene {
 
         let salaA_portal = this.salas.create(810, 580, null).setVisible(false);
         salaA_portal.body.setCircle(35);
-        salaA_portal.setData({ nombre: 'BIODIVERSIDAD', salida: { x: 810, y: 535 } });
+        salaA_portal.setData({ nombre: 'BIODIVERSIDAD', salida: salidaSalaBiodiversidad });
 
         // Animaciones del avatar (Fila 0: abajo, Fila 1: arriba, Fila 2: izquierda, Fila 3: derecha)
         const avatarTexKey = `avatar-${this.avatarKey}`;
@@ -247,6 +261,51 @@ class EscenaJuego extends Phaser.Scene {
 
         botonMenu.on('pointerover', () => botonMenu.setStyle({ fill: '#f1c40f' }));
         botonMenu.on('pointerout', () => botonMenu.setStyle({ fill: '#ffffff' }));
+    }
+
+    crearColisionesCerca(anchoMundo, altoMundo) {
+        const { width, height } = this.textures.get('mapa_fondo').getSourceImage();
+        const escalaX = anchoMundo / width;
+        const escalaY = altoMundo / height;
+        // Rectángulos en píxeles de mapa_cercado.png. Los travesaños son más bajos que los postes.
+        const tramos = [
+            [745, 139, 759, 218],
+            [147, 208, 160, 351],
+            [208, 325, 221, 434],
+            [146, 434, 159, 543],
+            [795, 458, 808, 567],
+            [402, 558, 415, 737],
+            [460, 561, 473, 634]
+        ];
+        const travesanos = [
+            { arriba: 139, abajo: 174, y: 152, postes: [532, 561, 589, 624, 650, 683, 710, 745] },
+            { arriba: 208, abajo: 243, y: 222, postes: [147, 178, 209] },
+            { arriba: 509, abajo: 543, y: 522, postes: [146, 186, 217, 248, 279, 310] },
+            { arriba: 351, abajo: 386, y: 363, postes: [680, 709, 733] },
+            { arriba: 459, abajo: 494, y: 471, postes: [704, 733] },
+            { arriba: 701, abajo: 737, y: 713, postes: [402, 430, 459, 490] }
+        ];
+        for (const { arriba, abajo, y, postes } of travesanos) {
+            tramos.push([postes[0] + 12, y, postes[postes.length - 1] + 1, y + 10]);
+            for (const x of postes) {
+                if (!tramos.some(([izquierda, techo, derecha, piso]) =>
+                    izquierda === x && techo <= arriba && derecha >= x + 13 && piso >= abajo
+                )) {
+                    tramos.push([x, arriba, x + 13, abajo]);
+                }
+            }
+        }
+
+        return tramos.map(([izquierda, arriba, derecha, abajo]) => {
+            const zona = this.add.zone(
+                (izquierda + derecha) * escalaX / 2,
+                (arriba + abajo) * escalaY / 2,
+                (derecha - izquierda) * escalaX,
+                (abajo - arriba) * escalaY
+            );
+            this.physics.add.existing(zona, true);
+            return zona;
+        });
     }
 
     update() {
