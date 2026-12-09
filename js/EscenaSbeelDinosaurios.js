@@ -1,6 +1,6 @@
-class EscenaDinoRun extends Phaser.Scene {
+class EscenaSbeelDinosaurios extends Phaser.Scene {
     constructor() {
-        super({ key: 'EscenaDinoRun' });
+        super({ key: 'EscenaSbeelDinosaurios' });
     }
 
     preload() {
@@ -579,7 +579,7 @@ class EscenaDinoRun extends Phaser.Scene {
      * INTERFAZ ARCADE
      * ========================================================================= */
     crearHUDArcade() {
-        this.add.text(28, 22, '★ DINO RUN ★', {
+        this.add.text(28, 22, '★ Sbeel Dinosaurios ★', {
             fontSize: '18px',
             fontFamily: '"Press Start 2P", monospace',
             fill: '#7ed957',
@@ -640,7 +640,7 @@ class EscenaDinoRun extends Phaser.Scene {
             .setInteractive({ useHandCursor: true });
         fondo.once('pointerup', () => this.iniciarCarrera());
 
-        const titulo = this.add.text(centro, 105, 'Cómo jugar Dino Run', {
+        const titulo = this.add.text(centro, 105, 'Cómo jugar Sbeel Dinosaurios', {
             fontFamily: 'Arial, sans-serif',
             fontSize: '52px',
             fontStyle: 'bold',
@@ -1105,14 +1105,14 @@ class EscenaDinoRun extends Phaser.Scene {
     salirAlMapa() {
         this.reproducirSonido('click');
         const mapa = this.scene.get('EscenaJuego');
-        const salida = { x: 400, y: 220 };
+        const salida = salidasSalasMapa.dino;
         mapa.jugador.setPosition(salida.x, salida.y);
         mapa.jugador.setVelocity(0, 0);
         mapa.ultimaPosSegura = { x: salida.x, y: salida.y };
         mapa.enPortal = false;
         mapa.salaActual = null;
         mapa.ignoreEscape = true;
-        this.scene.stop('EscenaDinoRun');
+        this.scene.stop('EscenaSbeelDinosaurios');
         this.scene.wake('EscenaJuego');
         mapa.iniciarMusicaMapa();
     }
