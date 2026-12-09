@@ -11,8 +11,7 @@ const config = {
         default: 'arcade',
         arcade: {
             gravity: { y: 0 },
-            //debug: false
-            debug: true
+            debug: false
         }
     },
     scene: [EscenaMenu, EscenaJuego, EscenaSbeelDinosaurios, EscenaBiodiversidad, EscenaEnergia, EscenaSustentable, EscenaSustentable2, EscenaSustentable3]
