@@ -52,7 +52,7 @@ class EscenaSustentable extends Phaser.Scene {
         this.puntuacion = 0;
         this.tiempoRestante = 55; // 55 segundos para el Nivel 1 extendido
         this.juegoTerminado = false;
-        this.juegoPausado = false;
+        this.juegoPausado = true;
         this.nivelCompletado = false;
         this.invulnerable = false;
         this.cableConectado = false;
@@ -105,11 +105,93 @@ class EscenaSustentable extends Phaser.Scene {
         // 12. Configuración de controles (Teclado + Touch / D-Pad)
         this.configurarControles();
 
-        // 13. Temporizador de cuenta regresiva
-        this.iniciarTemporizador();
-
-        // 14. Modales de victoria y game over
         this.crearModalesFinDeJuego();
+        this.mostrarTutorial();
+    }
+
+    mostrarTutorial() {
+        this.physics.pause();
+        this.tweens.pauseAll();
+
+        const { width, height } = this.scale.gameSize;
+        const centro = width / 2;
+        const centroY = height / 2;
+        const fondo = this.add.rectangle(0, 0, width, height, 0x080f1a, 0.22)
+            .setOrigin(0)
+            .setInteractive({ useHandCursor: true });
+        // El menú abre la escena al presionar. Su evento de soltar no inicia el nivel.
+        let punteroTutorial = null;
+        fondo.on('pointerdown', (puntero) => {
+            punteroTutorial = puntero;
+        });
+        fondo.on('pointerup', (puntero) => {
+            if (puntero === punteroTutorial) this.comenzarNivel();
+        });
+
+        const tarjeta = this.add.graphics();
+        tarjeta.fillStyle(0x101b2b, 0.97);
+        tarjeta.fillRoundedRect(centro - 380, centroY - 208, 760, 416, 18);
+        tarjeta.lineStyle(3, 0xffe477);
+        tarjeta.strokeRoundedRect(centro - 380, centroY - 208, 760, 416, 18);
+        tarjeta.fillStyle(0x27405a);
+        tarjeta.fillRoundedRect(centro - 350, centroY - 65, 340, 91, 10);
+        tarjeta.fillRoundedRect(centro + 10, centroY - 65, 340, 91, 10);
+
+        const titulo = this.add.text(centro, centroY - 165, 'SALA SUSTENTABLE', {
+            fontFamily: '"Press Start 2P", monospace',
+            fontSize: '26px',
+            color: '#ffe477'
+        }).setOrigin(0.5);
+
+        const estiloTexto = {
+            fontFamily: 'Arial, sans-serif',
+            fontSize: '24px',
+            color: '#ffffff',
+            align: 'center',
+            lineSpacing: 6
+        };
+        const objetivo = this.add.text(centro, centroY - 112, [
+            'Cruza el cañón por las plataformas en 55 segundos.',
+            'Al llegar a la estación solar, el cable se conecta solo.'
+        ], estiloTexto).setOrigin(0.5);
+
+        const mover = this.add.text(centro - 180, centroY - 20, [
+            'MOVERSE', '← →   /   A D   /   ◄ ►'
+        ], { ...estiloTexto, fontStyle: 'bold' }).setOrigin(0.5);
+
+        const saltar = this.add.text(centro + 180, centroY - 20, [
+            'SALTAR', '↑   /   W   /   ESPACIO   /   ▲'
+        ], { ...estiloTexto, fontStyle: 'bold' }).setOrigin(0.5);
+
+        const consejos = this.add.text(centro, centroY + 67, [
+            'Tienes 3 vidas. Evita espectros y caídas.',
+            'Recoge orbes para sumar puntos.'
+        ], estiloTexto).setOrigin(0.5);
+
+        const empezar = this.add.text(centro, centroY + 147, [
+            'Haz clic o toca cualquier parte para empezar',
+            'También puedes pulsar Enter o Espacio'
+        ], {
+            ...estiloTexto,
+            fontSize: '26px',
+            fontStyle: 'bold',
+            color: '#ffe477'
+        }).setOrigin(0.5);
+
+        this.tutorial = this.add.container(0, 0, [fondo, tarjeta, titulo, objetivo, mover, saltar, consejos, empezar])
+            .setScrollFactor(0)
+            .setDepth(40);
+    }
+
+    comenzarNivel() {
+        this.tutorial.destroy();
+        this.tutorial = null;
+        window.mobileControls?.clear();
+        this.teclaESPACIO.reset();
+        this.juegoPausado = false;
+        this.physics.resume();
+        this.tweens.resumeAll();
+        this.iniciarTemporizador();
     }
 
     /* =========================================================================
@@ -1334,6 +1416,7 @@ class EscenaSustentable extends Phaser.Scene {
         if (this.cableConectado) return;
         this.cableConectado = true;
         this.nivelCompletado = true;
+        localStorage.setItem('muchbits-sustentable-nivel-1-completado', '1');
         this.marcadorMeta.setVisible(false);
 
         // Desactivar completamente físicas y gravedad para que el jugador nunca caiga al ganar
@@ -1703,6 +1786,16 @@ class EscenaSustentable extends Phaser.Scene {
      * BUCLE PRINCIPAL (UPDATE)
      * ========================================================================= */
     update(time, delta) {
+        if (this.juegoPausado) {
+            if (window.mobileControls?.consume('escape')) {
+                this.volverAlOrigen();
+            } else if (Phaser.Input.Keyboard.JustDown(this.teclaENTER) ||
+                Phaser.Input.Keyboard.JustDown(this.teclaESPACIO) || window.mobileControls?.consume('enter')) {
+                this.comenzarNivel();
+            }
+            return;
+        }
+
         // 1. Movimiento y físicas del jugador
         this.actualizarJugador();
 

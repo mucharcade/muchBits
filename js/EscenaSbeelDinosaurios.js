@@ -1,6 +1,6 @@
-class EscenaDinoRun extends Phaser.Scene {
+class EscenaSbeelDinosaurios extends Phaser.Scene {
     constructor() {
-        super({ key: 'EscenaDinoRun' });
+        super({ key: 'EscenaSbeelDinosaurios' });
     }
 
     preload() {
@@ -65,6 +65,7 @@ class EscenaDinoRun extends Phaser.Scene {
         this.crearObstaculos();
         this.crearHUDArcade();
         this.crearModales();
+        this.crearTutorial();
 
         // Efecto de entrada suave
         this.cameras.main.fadeIn(300, 0, 0, 0);
@@ -578,20 +579,12 @@ class EscenaDinoRun extends Phaser.Scene {
      * INTERFAZ ARCADE
      * ========================================================================= */
     crearHUDArcade() {
-        this.add.text(28, 22, '★ DINO RUN ★', {
+        this.add.text(28, 22, '★ Sbeel Dinosaurios ★', {
             fontSize: '18px',
             fontFamily: '"Press Start 2P", monospace',
             fill: '#7ed957',
             stroke: '#102010',
             strokeThickness: 3
-        }).setDepth(5);
-
-        this.add.text(30, 50, '▲ / ESPACIO: SALTAR    ▼: AGACHARSE', {
-            fontSize: '10px',
-            fontFamily: '"Press Start 2P", monospace',
-            fill: '#a3cb38',
-            stroke: '#102010',
-            strokeThickness: 2
         }).setDepth(5);
 
         // Marcadores de Puntuación Arcade
@@ -632,6 +625,68 @@ class EscenaDinoRun extends Phaser.Scene {
             padding: { x: 10, y: 6 }
         }).setDepth(5).setInteractive({ useHandCursor: true });
         this.botonSalir.on('pointerdown', () => this.salirAlMapa());
+    }
+
+    crearTutorial() {
+        this.physics.pause();
+        this.tweens.pauseAll();
+        this.jugador.anims.pause();
+        this.perseguidor.anims.pause();
+
+        const { width, height } = this.scale.gameSize;
+        const centro = width / 2;
+        const fondo = this.add.rectangle(0, 0, width, height, 0x111a24)
+            .setOrigin(0)
+            .setInteractive({ useHandCursor: true });
+        fondo.once('pointerup', () => this.iniciarCarrera());
+
+        const titulo = this.add.text(centro, 105, 'Cómo jugar Sbeel Dinosaurios', {
+            fontFamily: 'Arial, sans-serif',
+            fontSize: '52px',
+            fontStyle: 'bold',
+            color: '#ffe477'
+        }).setOrigin(0.5);
+
+        const instrucciones = this.add.text(centro, 345, [
+            'Tu personaje corre automáticamente.',
+            'Pulsa ↑, ▲, W o Espacio para saltar las rocas.',
+            'Mantén ↓, ▼ o S para pasar bajo los terodáctilos.',
+            'Usa Pausa o P para pausar y continuar.',
+            'Usa Salir, Esc o X para volver al mapa.'
+        ], {
+            fontFamily: 'Arial, sans-serif',
+            fontSize: '34px',
+            color: '#ffffff',
+            align: 'center',
+            lineSpacing: 18,
+            wordWrap: { width: width - 100 }
+        }).setOrigin(0.5);
+
+        const empezar = this.add.text(centro, height - 150, [
+            'Haz clic o toca cualquier parte para empezar.',
+            'También puedes pulsar Enter o Espacio.'
+        ], {
+            fontFamily: 'Arial, sans-serif',
+            fontSize: '32px',
+            fontStyle: 'bold',
+            color: '#ffe477',
+            align: 'center',
+            lineSpacing: 10,
+            wordWrap: { width: width - 100 }
+        }).setOrigin(0.5);
+
+        this.tutorial = this.add.container(0, 0, [fondo, titulo, instrucciones, empezar]).setDepth(30);
+    }
+
+    iniciarCarrera() {
+        this.tutorial.destroy();
+        this.tutorial = null;
+        window.mobileControls?.clear();
+        this.teclaEspacio.reset();
+        this.physics.resume();
+        this.tweens.resumeAll();
+        this.jugador.anims.resume();
+        this.perseguidor.anims.resume();
     }
 
     crearModales() {
@@ -736,6 +791,14 @@ class EscenaDinoRun extends Phaser.Scene {
 
         if (Phaser.Input.Keyboard.JustDown(this.teclaESC) || escapeTactil) {
             this.salirAlMapa();
+            return;
+        }
+
+        if (this.tutorial) {
+            if (Phaser.Input.Keyboard.JustDown(this.teclaENTER) || enterTactil ||
+                Phaser.Input.Keyboard.JustDown(this.teclaEspacio)) {
+                this.iniciarCarrera();
+            }
             return;
         }
 
@@ -1042,14 +1105,14 @@ class EscenaDinoRun extends Phaser.Scene {
     salirAlMapa() {
         this.reproducirSonido('click');
         const mapa = this.scene.get('EscenaJuego');
-        const salida = { x: 400, y: 220 };
+        const salida = salidasSalasMapa.dino;
         mapa.jugador.setPosition(salida.x, salida.y);
         mapa.jugador.setVelocity(0, 0);
         mapa.ultimaPosSegura = { x: salida.x, y: salida.y };
         mapa.enPortal = false;
         mapa.salaActual = null;
         mapa.ignoreEscape = true;
-        this.scene.stop('EscenaDinoRun');
+        this.scene.stop('EscenaSbeelDinosaurios');
         this.scene.wake('EscenaJuego');
         mapa.iniciarMusicaMapa();
     }

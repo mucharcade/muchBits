@@ -992,7 +992,7 @@ class EscenaSustentable2 extends Phaser.Scene {
             if (this.juegoTerminado && this.modalGameOver && this.modalGameOver.visible) {
                 this.reiniciarNivel();
             } else if (this.nivelCompletado && this.modalVictoria && this.modalVictoria.visible) {
-                this.volverAlOrigen();
+                this.irANivel3();
             }
         });
     }
@@ -1140,6 +1140,7 @@ class EscenaSustentable2 extends Phaser.Scene {
     conectarCableExitoso() {
         this.cableConectado = true;
         this.nivelCompletado = true;
+        localStorage.setItem('muchbits-sustentable-nivel-2-completado', '1');
         this.reproducirSonido('conexion_exitosa');
 
         // Congelar jugador en la plataforma de llegada
@@ -1452,8 +1453,10 @@ class EscenaSustentable2 extends Phaser.Scene {
         // Interaccion movil para modales (Enter / Escape)
         if (window.mobileControls) {
             if (this.nivelCompletado && this.modalVictoria && this.modalVictoria.visible) {
-                if (window.mobileControls.consume('escape') || window.mobileControls.consume('enter')) {
+                if (window.mobileControls.consume('escape')) {
                     this.volverAlOrigen();
+                } else if (window.mobileControls.consume('enter')) {
+                    this.irANivel3();
                 }
             } else if (this.juegoTerminado && this.modalGameOver && this.modalGameOver.visible) {
                 if (window.mobileControls.consume('enter')) {

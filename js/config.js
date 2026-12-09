@@ -5,7 +5,7 @@ const config = {
     parent: 'game-container',
     scale: {
         mode: Phaser.Scale.FIT,
-        autoCenter: Phaser.Scale.CENTER_BOTH
+        autoCenter: Phaser.Scale.NO_CENTER
     },
     physics: {
         default: 'arcade',
@@ -15,7 +15,7 @@ const config = {
             debug: true
         }
     },
-    scene: [EscenaMenu, EscenaJuego, EscenaDinoRun, EscenaBiodiversidad, EscenaEnergia, EscenaSustentable, EscenaSustentable2, EscenaSustentable3]
+    scene: [EscenaMenu, EscenaJuego, EscenaSbeelDinosaurios, EscenaBiodiversidad, EscenaEnergia, EscenaSustentable, EscenaSustentable2, EscenaSustentable3]
 };
 
 const game = new Phaser.Game(config);

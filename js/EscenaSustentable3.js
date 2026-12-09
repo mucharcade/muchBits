@@ -1392,6 +1392,7 @@ class EscenaSustentable3 extends Phaser.Scene {
         if (this.cableConectado || this.juegoCompletado) return;
         this.cableConectado = true;
         this.juegoCompletado = true;
+        localStorage.setItem('muchbits-sustentable-nivel-3-completado', '1');
         this.marcadorMeta.setVisible(false);
 
         // Desactivar físicas del personaje y posicionarlo firmemente de pie en el suelo del acantilado
