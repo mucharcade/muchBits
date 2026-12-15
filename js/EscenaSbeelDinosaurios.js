@@ -22,8 +22,8 @@ class EscenaSbeelDinosaurios extends Phaser.Scene {
         // Obstáculos y criaturas
         this.load.image('roca', 'pictures/sala_sbeel_dinosaurios/roca.png');
         this.load.spritesheet('terodactilo', 'pictures/sala_sbeel_dinosaurios/terodactile.png', {
-            frameWidth: 524,
-            frameHeight: 412
+            frameWidth: 1536,
+            frameHeight: 1536
         });
         this.load.spritesheet('dinosaurio-perseguidor', 'pictures/sala_sbeel_dinosaurios/dinosaur-run.png', {
             frameWidth: 396,
@@ -556,16 +556,19 @@ class EscenaSbeelDinosaurios extends Phaser.Scene {
         const obstaculo = this.obstaculos.create(
             x,
             yPos,
-            isBajo ? 'roca' : 'terodactilo'
+            isBajo ? 'roca' : 'terodactilo',
+            isBajo ? undefined : 0
         ).setOrigin(0.5, 1).setDepth(3);
 
         if (isBajo) {
             obstaculo.setDisplaySize(62, 54);
             obstaculo.body.setSize(obstaculo.width * 0.52, obstaculo.height * 0.52, true);
         } else {
-            obstaculo.setDisplaySize(115, 90);
-            obstaculo.body.setSize(85, 55, true);
-            obstaculo.body.setOffset(18, obstaculo.height * 0.22);
+            const escala = 90 / obstaculo.height;
+            obstaculo.setScale(escala);
+            // Arcade Physics mide la caja de colisión en píxeles del fotograma.
+            obstaculo.body.setSize(19 / escala, 12 / escala, false);
+            obstaculo.body.setOffset(4 / escala, 20 / escala);
             obstaculo.play('terodactilo-volando');
         }
 

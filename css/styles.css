@@ -160,6 +160,161 @@ body {
     z-index: 5;
 }
 
+.bitacora {
+    width: min(60rem, 96vw);
+    height: min(44rem, 94vh);
+    height: min(44rem, 94dvh);
+    max-width: none;
+    max-height: none;
+    padding: clamp(.4rem, 1.6vw, 1rem);
+    overflow: hidden;
+    border: 3px solid #8d6e63;
+    border-radius: 1rem;
+    background: #3e2723;
+    box-shadow: 0 .5rem 2rem rgb(0 0 0 / 55%), inset 0 0 0 3px #5d4037;
+    color: #2e241c;
+    font: 1rem/1.45 'Outfit', sans-serif;
+    overflow-wrap: anywhere;
+}
+
+.bitacora::backdrop {
+    background: rgb(10 14 17 / 76%);
+}
+
+.bitacora [hidden] {
+    display: none;
+}
+
+.bitacora-categorias {
+    display: flex;
+    gap: .5rem;
+}
+
+.bitacora h2,
+.bitacora h3 {
+    margin: 0;
+    font-family: Georgia, serif;
+    font-size: clamp(1.15rem, 2.8vw, 1.55rem);
+    line-height: 1.2;
+}
+
+.bitacora button {
+    min-height: 44px;
+    padding: .5rem .75rem;
+    border: 1px solid #ae9884;
+    border-radius: .5rem;
+    background: #fff9ed;
+    color: #2e241c;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.bitacora :is(button, .bitacora-detalle):focus-visible {
+    outline: 3px solid #1a76b5;
+    outline-offset: -3px;
+}
+
+.bitacora button[aria-pressed='true'] {
+    border-color: #246549;
+    background: #d5ebd8;
+    color: #153f2d;
+}
+
+.bitacora-categorias button {
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+.bitacora-paginas {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: minmax(0, 1fr);
+    height: 100%;
+    gap: clamp(.4rem, 1.5vw, 1rem);
+}
+
+.bitacora-indice,
+.bitacora-ficha {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(.35rem, 1.5vh, .85rem);
+    min-width: 0;
+    min-height: 0;
+    padding: clamp(.5rem, 1.6vw, 1.15rem);
+    background-color: #faf3e0;
+}
+
+.bitacora-indice {
+    border-radius: .7rem .25rem .25rem .7rem;
+    background-image: linear-gradient(90deg, transparent 92%, rgb(62 39 35 / 11%));
+}
+
+.bitacora-ficha {
+    border-radius: .25rem .7rem .7rem .25rem;
+    background-image: linear-gradient(90deg, rgb(62 39 35 / 11%), transparent 8%);
+}
+
+.bitacora-cerrar {
+    align-self: end;
+}
+
+.bitacora-indice ul,
+.bitacora-detalle {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+}
+
+.bitacora-indice ul {
+    display: grid;
+    align-content: start;
+    gap: .5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.bitacora-indice button {
+    width: 100%;
+    text-align: start;
+}
+
+.bitacora-imagen {
+    display: grid;
+    place-items: stretch;
+    flex: none;
+    height: clamp(4rem, 25vh, 12rem);
+    height: clamp(4rem, 25dvh, 12rem);
+    padding: .25rem;
+    border: 1px solid #ae9884;
+    border-radius: .5rem;
+    background: #fffdf8;
+    text-align: center;
+}
+
+.bitacora-imagen canvas {
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    object-fit: contain;
+    image-rendering: pixelated;
+}
+
+.bitacora-ficha p {
+    margin: .5rem 0 0;
+}
+
+.bitacora-cientifico {
+    font-style: italic;
+}
+
+.bitacora-pie {
+    text-align: end;
+}
+
 /* Phaser con FIT+NO_CENTER pone el canvas con position:absolute top:0 left:0.
    Lo recentramos via transform para que quede exactamente en el medio. */
 .canvas-wrapper canvas {
