@@ -1803,7 +1803,7 @@ class EscenaBiodiversidad extends Phaser.Scene {
         });
         this.contenedorHUD.add(this.textoCorazones);
 
-        this.textoContadorEspecies = this.add.text(430, 28, '📓 ESPECIES: 0 / 7', {
+        this.textoContadorEspecies = this.add.text(430, 28, `📓 ESPECIES: 0 / ${Object.keys(this.bitacora).length}`, {
             fontSize: '15px',
             fontFamily: 'Arial',
             fontStyle: 'bold',
@@ -1811,8 +1811,8 @@ class EscenaBiodiversidad extends Phaser.Scene {
         });
         this.contenedorHUD.add(this.textoContadorEspecies);
 
-        // Botón Bitácora
-        const btnBitacora = this.add.container(660, 40);
+        // Phaser usa el factor de desplazamiento del botón para detectar clics y toques.
+        const btnBitacora = this.add.container(660, 40).setScrollFactor(0);
         const btnBG = this.add.graphics();
         btnBG.fillStyle(0x166534, 1);
         btnBG.fillRoundedRect(-65, -18, 130, 36, 8);
@@ -1833,7 +1833,7 @@ class EscenaBiodiversidad extends Phaser.Scene {
         this.contenedorHUD.add(btnBitacora);
 
         // Botón Salir
-        const btnSalir = this.add.container(890, 40);
+        const btnSalir = this.add.container(890, 40).setScrollFactor(0);
         const salirBG = this.add.graphics();
         salirBG.fillStyle(0x7f1d1d, 0.9);
         salirBG.fillRoundedRect(-55, -18, 110, 36, 8);
@@ -1924,277 +1924,142 @@ class EscenaBiodiversidad extends Phaser.Scene {
      * BITÁCORA DE CAMPO
      * ------------------------------------------------------------- */
     _crearModalBitacora() {
-        this.contenedorBitacora = this.add.container(500, 400).setScrollFactor(0).setDepth(50).setVisible(false);
+        const plantilla = document.getElementById('plantilla-bitacora');
+        const dialogo = plantilla.content.firstElementChild.cloneNode(true);
+        this.dialogoBitacora = dialogo;
+        this.categoriaBitacora = 'fauna';
 
-        const blackout = this.add.rectangle(0, 0, 1000, 800, 0x000000, 0.75);
-        blackout.setInteractive();
-
-        const libreta = this.add.graphics();
-        libreta.fillStyle(0x3e2723, 1);
-        libreta.fillRoundedRect(-440, -320, 880, 640, 18);
-        libreta.lineStyle(4, 0x8d6e63, 1);
-        libreta.strokeRoundedRect(-440, -320, 880, 640, 18);
-
-        libreta.fillStyle(0xfaf3e0, 1);
-        libreta.fillRoundedRect(-415, -295, 400, 590, 8);
-        libreta.fillRoundedRect(15, -295, 400, 590, 8);
-
-        libreta.fillStyle(0x27160c, 0.4);
-        libreta.fillRect(-15, -295, 30, 590);
-
-        const titLibreta = this.add.text(-215, -260, '🌿 BITÁCORA DE CAMPO', {
-            fontSize: '20px',
-            fontFamily: 'Georgia, serif',
-            fontStyle: 'bold',
-            color: '#2e1c0c'
-        }).setOrigin(0.5);
-
-        const subLibreta = this.add.text(-215, -230, 'Selva Lacandona y Bosque de Niebla', {
-            fontSize: '12px',
-            fontFamily: 'Georgia, serif',
-            fontStyle: 'italic',
-            color: '#5d4037'
-        }).setOrigin(0.5);
-
-        const btnCerrar = this.add.text(385, -270, '✕ CERRAR', {
-            fontSize: '14px',
-            fontFamily: 'Arial',
-            fontStyle: 'bold',
-            color: '#b71c1c',
-            backgroundColor: '#ffcdd2',
-            padding: { x: 8, y: 4 }
-        }).setOrigin(0.5).setInteractive({ useHandCursor: true });
-        btnCerrar.on('pointerdown', () => this._alternarModalBitacora());
-
-        this.contenedorBitacora.add([blackout, libreta, titLibreta, subLibreta, btnCerrar]);
-
-        this.elementosListaBitacora = this.add.container(0, 0);
-        this.contenedorBitacora.add(this.elementosListaBitacora);
-
-        this.elementosDetalleBitacora = this.add.container(0, 0);
-        this.contenedorBitacora.add(this.elementosDetalleBitacora);
-    }
-
-    _actualizarContenidoBitacora(especieIdSeleccionada = null) {
-        this.elementosListaBitacora.removeAll(true);
-        this.elementosDetalleBitacora.removeAll(true);
-
-        const especies = Object.values(this.bitacora);
-        let primeraRegistrada = null;
-        let yPos = -190;
-
-        especies.forEach((esp) => {
-            if (esp.registrada && !primeraRegistrada) primeraRegistrada = esp.id;
-
-            const box = this.add.graphics();
-            const esActiva = (especieIdSeleccionada === esp.id) || (!especieIdSeleccionada && primeraRegistrada === esp.id);
-
-            box.fillStyle(esActiva ? 0xd7ccc8 : (esp.registrada ? 0xe8f5e9 : 0xeeeeee), 0.95);
-            box.fillRoundedRect(-400, yPos, 370, 52, 6);
-            box.lineStyle(1.5, esActiva ? 0x4e342e : (esp.registrada ? 0x2e7d32 : 0xbdbdbd), 1);
-            box.strokeRoundedRect(-400, yPos, 370, 52, 6);
-
-            const txtIcon = this.add.text(-385, yPos + 14, esp.registrada ? '✔' : '❓', {
-                fontSize: '18px',
-                fontFamily: 'Arial',
-                fontStyle: 'bold',
-                color: esp.registrada ? '#1b5e20' : '#757575'
+        dialogo.querySelector('[data-cerrar]').addEventListener('click', () => this._alternarModalBitacora());
+        dialogo.querySelector('[data-finalizar]').addEventListener('click', () => this._finalizarExpedicionDirecta());
+        dialogo.querySelectorAll('[data-categoria]').forEach((boton) => {
+            boton.addEventListener('click', () => {
+                this.categoriaBitacora = boton.dataset.categoria;
+                this._actualizarContenidoBitacora();
             });
-
-            const txtNombre = this.add.text(-355, yPos + 8, esp.registrada ? esp.nombre : 'Especie no avistada', {
-                fontSize: '13px',
-                fontFamily: 'Arial',
-                fontStyle: 'bold',
-                color: esp.registrada ? '#1a237e' : '#616161'
-            });
-
-            const txtCientifico = this.add.text(-355, yPos + 28, esp.registrada ? esp.cientifico : 'Explora la selva para registrar', {
-                fontSize: '11px',
-                fontFamily: 'Georgia, serif',
-                fontStyle: 'italic',
-                color: esp.registrada ? '#455a64' : '#9e9e9e'
-            });
-
-            const zonaClick = this.add.zone(-215, yPos + 26, 370, 52)
-                .setInteractive({ useHandCursor: true })
-                .on('pointerdown', () => this._actualizarContenidoBitacora(esp.id));
-
-            this.elementosListaBitacora.add([box, txtIcon, txtNombre, txtCientifico, zonaClick]);
-            yPos += 64;
+        });
+        dialogo.addEventListener('cancel', (evento) => {
+            evento.preventDefault();
+            this._alternarModalBitacora();
+        });
+        dialogo.addEventListener('keydown', (evento) => {
+            const tecla = evento.key.toLowerCase();
+            if (['escape', 'b', 'n'].includes(tecla)) {
+                evento.preventDefault();
+                evento.stopPropagation();
+                if (!evento.repeat) this._alternarModalBitacora();
+            } else if ((tecla === 'e' || (tecla === 'enter' && evento.target.id === 'titulo-bitacora')) &&
+                !dialogo.querySelector('.bitacora-pie').hidden) {
+                evento.preventDefault();
+                evento.stopPropagation();
+                this._finalizarExpedicionDirecta();
+            }
         });
 
-        const targetId = especieIdSeleccionada || primeraRegistrada || especies[0].id;
-        const det = this.bitacora[targetId];
-
-        if (det && det.registrada) {
-            const marcoFoto = this.add.graphics();
-            marcoFoto.fillStyle(0xffffff, 1);
-            marcoFoto.fillRoundedRect(55, -240, 320, 160, 6);
-            marcoFoto.lineStyle(2, 0x8d6e63, 1);
-            marcoFoto.strokeRoundedRect(55, -240, 320, 160, 6);
-
-            // Cargar imagen con el frame exacto mapeado
-            const imgEspecie = this.add.image(215, -160, det.texturaKey, det.frameKey !== null ? det.frameKey : undefined);
-            if (det.id === 'quetzal') imgEspecie.setDisplaySize(145, 150);
-            else if (det.id === 'tapir') imgEspecie.setDisplaySize(150, 150);
-            else if (det.id === 'mono') imgEspecie.setDisplaySize(120, 110);
-            else if (det.id === 'pecari') imgEspecie.setDisplaySize(140, 100);
-            else if (det.id === 'jaguar') imgEspecie.setDisplaySize(100, 135);
-            else imgEspecie.setDisplaySize(120, 95);
-
-            let badgeExtra = det.fotoLegendaria ? ' ⭐ FOTO LEGENDARIA' : '';
-            const detNombre = this.add.text(215, -60, `${det.nombre}${badgeExtra}`, {
-                fontSize: '16px',
-                fontFamily: 'Georgia, serif',
-                fontStyle: 'bold',
-                color: '#1b5e20',
-                align: 'center',
-                wordWrap: { width: 340 }
-            }).setOrigin(0.5);
-
-            const detCient = this.add.text(215, -35, `Nombre científico: ${det.cientifico}`, {
-                fontSize: '12px',
-                fontFamily: 'Georgia, serif',
-                fontStyle: 'italic',
-                color: '#3e2723'
-            }).setOrigin(0.5);
-
-            const detHabitat = this.add.text(45, -10, `🏞 Hábitat: ${det.habitat}`, {
-                fontSize: '12px',
-                fontFamily: 'Arial',
-                fontStyle: 'bold',
-                color: '#2e7d32',
-                wordWrap: { width: 340 }
-            });
-
-            const detEstado = this.add.text(45, 25, `🛡 Estado: ${det.estado}`, {
-                fontSize: '12px',
-                fontFamily: 'Arial',
-                fontStyle: 'bold',
-                color: '#c62828',
-                wordWrap: { width: 340 }
-            });
-
-            const detDesc = this.add.text(45, 65, det.desc, {
-                fontSize: '13px',
-                fontFamily: 'Georgia, serif',
-                color: '#212121',
-                lineSpacing: 5,
-                wordWrap: { width: 340 }
-            });
-
-            this.elementosDetalleBitacora.add([marcoFoto, imgEspecie, detNombre, detCient, detHabitat, detEstado, detDesc]);
-        } else {
-            const silueta = this.add.text(215, -100, '❓', {
-                fontSize: '64px',
-                color: '#9e9e9e'
-            }).setOrigin(0.5);
-
-            const avisoNoReg = this.add.text(215, 0, 'ESPECIE AÚN NO REGISTRADA\n\nCamina sigilosamente por la selva,\nobserva las copas de los árboles,\nsalta sobre los animales salvajes y\nrecolecta muestras con [ENTER / E].', {
-                fontSize: '14px',
-                fontFamily: 'Georgia, serif',
-                fontStyle: 'italic',
-                color: '#5d4037',
-                align: 'center',
-                lineSpacing: 6,
-                wordWrap: { width: 320 }
-            }).setOrigin(0.5);
-
-            this.elementosDetalleBitacora.add([silueta, avisoNoReg]);
-        }
-
-        // Si la bitácora está completa (7/7), mostrar botón de Finalizar Expedición
-        const totalReg = Object.values(this.bitacora).filter(e => e.registrada).length;
-        if (totalReg >= Object.values(this.bitacora).length) {
-            const btnFinB = this.add.container(215, 230);
-            const bgFinB = this.add.graphics();
-            bgFinB.fillStyle(0xd97706, 1);
-            bgFinB.fillRoundedRect(-145, -19, 290, 38, 10);
-            bgFinB.lineStyle(2, 0xfef08a, 1);
-            bgFinB.strokeRoundedRect(-145, -19, 290, 38, 10);
-
-            const txtFinB = this.add.text(0, 0, '🏆 FINALIZAR EXPEDICIÓN [ENTER]', {
-                fontSize: '13px',
-                fontFamily: 'Arial',
-                fontStyle: 'bold',
-                color: '#ffffff'
-            }).setOrigin(0.5);
-
-            btnFinB.add([bgFinB, txtFinB]);
-            btnFinB.setSize(290, 38);
-            btnFinB.setInteractive({ useHandCursor: true })
-                .on('pointerdown', () => {
-                    this._removerListenerBitacora();
-                    this._alternarModalBitacora();
-                    this._finalizarExpedicionDirecta();
-                })
-                .on('pointerover', () => btnFinB.setScale(1.04))
-                .on('pointerout', () => btnFinB.setScale(1.0));
-
-            this.elementosDetalleBitacora.add(btnFinB);
-        }
+        this.orientacionBitacora = window.matchMedia('(orientation: landscape)');
+        const cerrarEnVertical = (evento) => {
+            if (!evento.matches && this.modalBitacoraAbierto) this._alternarModalBitacora();
+        };
+        this.orientacionBitacora.addEventListener('change', cerrarEnVertical);
+        document.querySelector('.game-card').append(dialogo);
+        this.events.once('shutdown', () => {
+            this.orientacionBitacora.removeEventListener('change', cerrarEnVertical);
+            dialogo.remove();
+        });
     }
 
-    _removerListenerBitacora() {
-        if (this._listenerTecladoBitacora) {
-            this.events.off('postupdate', this._listenerTecladoBitacora);
-            this._listenerTecladoBitacora = null;
+    _actualizarContenidoBitacora() {
+        const dialogo = this.dialogoBitacora;
+        const especies = Object.values(this.bitacora);
+        const categoria = especies.filter((especie) => especie.tipo === this.categoriaBitacora);
+        const lista = dialogo.querySelector('[data-lista-especies]');
+        lista.replaceChildren();
+        lista.scrollTop = 0;
+
+        dialogo.querySelectorAll('[data-categoria]').forEach((boton) => {
+            const grupo = especies.filter((especie) => especie.tipo === boton.dataset.categoria);
+            const registradas = grupo.filter((especie) => especie.registrada).length;
+            const nombre = boton.dataset.categoria === 'flora' ? 'Flora' : 'Fauna';
+            boton.textContent = nombre + ' ' + registradas + '/' + grupo.length;
+            boton.setAttribute('aria-pressed', boton.dataset.categoria === this.categoriaBitacora);
+        });
+
+        categoria.forEach((especie, indice) => {
+            const fila = document.createElement('li');
+            const boton = document.createElement('button');
+            boton.type = 'button';
+            boton.dataset.especie = especie.id;
+            boton.textContent = especie.registrada ? especie.nombre : 'Sin registrar · ' + (indice + 1);
+            boton.addEventListener('click', () => this._mostrarFichaBitacora(especie));
+            fila.append(boton);
+            lista.append(fila);
+        });
+
+        dialogo.querySelector('.bitacora-pie').hidden = !especies.every((especie) => especie.registrada);
+        this._mostrarFichaBitacora(categoria.find((especie) => especie.registrada) || categoria[0]);
+    }
+
+    _mostrarFichaBitacora(especie) {
+        const dialogo = this.dialogoBitacora;
+        dialogo.querySelectorAll('[data-especie]').forEach((boton) => {
+            boton.setAttribute('aria-pressed', boton.dataset.especie === especie.id);
+        });
+
+        dialogo.querySelector('.bitacora-detalle').scrollTop = 0;
+        const detalles = dialogo.querySelector('[data-detalles-especie]');
+        const aviso = dialogo.querySelector('[data-imagen-pendiente]');
+        const marco = especie.registrada ? this.textures.getFrame(especie.texturaKey, especie.frameKey) : null;
+        detalles.hidden = !especie.registrada;
+        aviso.hidden = Boolean(marco);
+        const nombre = dialogo.querySelector('[data-nombre-especie]');
+        nombre.textContent = especie.registrada ? especie.nombre : 'Especie sin registrar';
+        this._dibujarImagenBitacora(dialogo.querySelector('canvas'), marco, nombre.textContent);
+        if (!especie.registrada) {
+            aviso.textContent = especie.tipo === 'flora' ? 'Recolecta la muestra para ver la imagen.' : 'Fotografía la especie para ver la imagen.';
+            return;
         }
+
+        dialogo.querySelector('[data-cientifico]').textContent = especie.cientifico;
+        dialogo.querySelector('[data-habitat]').textContent = especie.habitat;
+        dialogo.querySelector('[data-estado]').textContent = especie.estado;
+        dialogo.querySelector('[data-descripcion]').textContent = especie.desc;
+        if (especie.fotoLegendaria) nombre.textContent += ' · Foto legendaria';
+        if (!marco) aviso.textContent = 'Imagen no disponible.';
+    }
+
+    _dibujarImagenBitacora(foto, marco, nombre) {
+        const contexto = foto.getContext('2d');
+        contexto.clearRect(0, 0, foto.width, foto.height);
+        foto.setAttribute('aria-label', marco ? nombre : 'Imagen de especie pendiente');
+        if (!marco) {
+            const centroX = foto.width / 2;
+            const centroY = foto.height / 2;
+            contexto.fillStyle = '#ebe2d2';
+            contexto.beginPath();
+            contexto.arc(centroX, centroY, 86, 0, Math.PI * 2);
+            contexto.fill();
+            contexto.fillStyle = '#6d5948';
+            contexto.font = 'bold 120px Georgia, serif';
+            contexto.textAlign = 'center';
+            contexto.textBaseline = 'middle';
+            contexto.fillText('?', centroX, centroY);
+            return;
+        }
+        const escala = Math.min(foto.width / marco.cutWidth, foto.height / marco.cutHeight);
+        const ancho = marco.cutWidth * escala;
+        const alto = marco.cutHeight * escala;
+        contexto.imageSmoothingEnabled = false;
+        contexto.drawImage(marco.source.image, marco.cutX, marco.cutY, marco.cutWidth, marco.cutHeight,
+            (foto.width - ancho) / 2, (foto.height - alto) / 2, ancho, alto);
     }
 
     _alternarModalBitacora() {
-        this.modalBitacoraAbierto = !this.modalBitacoraAbierto;
         if (this.modalBitacoraAbierto) {
+            this.dialogoBitacora.close();
+            this.modalBitacoraAbierto = false;
+        } else if (!this._transitando && this.orientacionBitacora.matches) {
             this._actualizarContenidoBitacora();
-            this.contenedorBitacora.setVisible(true).setScale(0.85).setAlpha(0);
-            this.tweens.add({
-                targets: this.contenedorBitacora,
-                scale: 1,
-                alpha: 1,
-                duration: 250,
-                ease: 'Back.Out'
-            });
-
-            // Permitir finalizar con ENTER cuando la bitácora esté completa
-            const totalReg = Object.values(this.bitacora).filter(e => e.registrada).length;
-            const bitacoraCompleta = totalReg >= Object.values(this.bitacora).length;
-
-            this._removerListenerBitacora();
-
-            let puedeInteractuarTeclado = false;
-            this.time.delayedCall(200, () => { puedeInteractuarTeclado = true; });
-
-            this._listenerTecladoBitacora = () => {
-                if (!this.modalBitacoraAbierto) return;
-                if (!puedeInteractuarTeclado) return;
-
-                if (bitacoraCompleta && (
-                    Phaser.Input.Keyboard.JustDown(this.teclaEnter) ||
-                    Phaser.Input.Keyboard.JustDown(this.teclaE) ||
-                    (window.mobileControls && window.mobileControls.consume('enter'))
-                )) {
-                    this._removerListenerBitacora();
-                    this._alternarModalBitacora();
-                    this._finalizarExpedicionDirecta();
-                } else if (
-                    Phaser.Input.Keyboard.JustDown(this.teclaESC) ||
-                    Phaser.Input.Keyboard.JustDown(this.teclaB) ||
-                    (window.mobileControls && window.mobileControls.consume('escape'))
-                ) {
-                    this._removerListenerBitacora();
-                    this._alternarModalBitacora();
-                }
-            };
-            this.events.on('postupdate', this._listenerTecladoBitacora);
-        } else {
-            this._removerListenerBitacora();
-            this.tweens.add({
-                targets: this.contenedorBitacora,
-                scale: 0.9,
-                alpha: 0,
-                duration: 200,
-                onComplete: () => this.contenedorBitacora.setVisible(false)
-            });
+            this.dialogoBitacora.showModal();
+            this.modalBitacoraAbierto = true;
         }
     }
 
@@ -2629,7 +2494,7 @@ class EscenaBiodiversidad extends Phaser.Scene {
             if (bitacoraCompleta) {
                 if (this.btnFinalizarEstacion) this.btnFinalizarEstacion.setVisible(true);
                 puedeInteractuar = true;
-                mensajeAccion = '🏆 ¡EXPEDICIÓN COMPLETA (7/7)! Presiona [ENTER / E] para REVISAR LOGROS Y FINALIZAR';
+                mensajeAccion = `🏆 ¡EXPEDICIÓN COMPLETA (${totalRegistradas}/${totalEspecies})! Presiona [ENTER / E] para REVISAR LOGROS Y FINALIZAR`;
                 this._callbackPromptAccion = () => this._alternarModalBitacora();
                 if (accionPresionada) {
                     this._alternarModalBitacora();
@@ -2795,7 +2660,7 @@ class EscenaBiodiversidad extends Phaser.Scene {
         if (total >= totalMax) {
             if (this.btnFinalizarEstacion) this.btnFinalizarEstacion.setVisible(true);
             if (this.textoEstacionInfo) {
-                this.textoEstacionInfo.setText('⭐ ¡BITÁCORA COMPLETA (7/7)!\nHaz clic en FINALIZAR EXPEDICIÓN');
+                this.textoEstacionInfo.setText(`⭐ ¡BITÁCORA COMPLETA (${total}/${totalMax})!\nHaz clic en FINALIZAR EXPEDICIÓN`);
                 this.textoEstacionInfo.setColor('#fef08a');
             }
         }
@@ -2807,12 +2672,11 @@ class EscenaBiodiversidad extends Phaser.Scene {
         this._detenerMusicaAmbiente();
 
         if (this.modalBitacoraAbierto) {
-            this.contenedorBitacora.setVisible(false);
-            this.modalBitacoraAbierto = false;
+            this._alternarModalBitacora();
         }
 
         this._reproducirSonido('foto');
-        this._mostrarNotificacion('🏆 ¡Felicidades! Expedición Chiapas completada (7/7). Volviendo al mapa...', '#facc15', 3500);
+        this._mostrarNotificacion('🏆 ¡Felicidades! Expedición Chiapas completada. Volviendo al mapa...', '#facc15', 3500);
 
         this.cameras.main.fadeOut(600, 0, 0, 0);
         this.cameras.main.once('camerafadeoutcomplete', () => {

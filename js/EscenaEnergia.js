@@ -76,6 +76,7 @@ class EscenaEnergia extends Phaser.Scene {
         this.energiaObjetivo = 50;
         this.puntuacion = 0;
         this.basuraRecogida = 0;
+        this.basuraRecogidaPorTipo = new Map();
         this.basuraPerdida = 0;
         this.nivel = 1;
         this.combo = 0;
@@ -1124,6 +1125,8 @@ class EscenaEnergia extends Phaser.Scene {
         const puntosGanados = sprite.itemInfo.puntos * this.combo;
         this.puntuacion += puntosGanados;
         this.basuraRecogida++;
+        const tipo = sprite.itemInfo.nombre;
+        this.basuraRecogidaPorTipo.set(tipo, (this.basuraRecogidaPorTipo.get(tipo) ?? 0) + 1);
 
         // Actualizar textos de HUD
         this.textoScore.setText(this.puntuacion.toString().padStart(5, '0'));
@@ -1293,13 +1296,13 @@ class EscenaEnergia extends Phaser.Scene {
         // Caja principal del modal
         const cajaModal = this.add.graphics();
         cajaModal.fillStyle(0x061525, 0.97);
-        cajaModal.fillRoundedRect(-320, -230, 640, 460, 20);
+        cajaModal.fillRoundedRect(-320, -250, 640, 500, 20);
         // Borde dorado brillante
         cajaModal.lineStyle(4, 0xf1c40f, 1);
-        cajaModal.strokeRoundedRect(-320, -230, 640, 460, 20);
+        cajaModal.strokeRoundedRect(-320, -250, 640, 500, 20);
         // Acento interior cyan
         cajaModal.lineStyle(2, 0x00f2fe, 0.5);
-        cajaModal.strokeRoundedRect(-310, -220, 620, 440, 16);
+        cajaModal.strokeRoundedRect(-310, -240, 620, 480, 16);
 
         // Icono de trofeo / rayo
         const iconoTexto = this.add.text(0, -190, '⚡🏆⚡', {
@@ -1319,40 +1322,39 @@ class EscenaEnergia extends Phaser.Scene {
         // Subtítulo de la presa
         const subtitulo = this.add.text(0, -98, 'PRESA HIDROELÉCTRICA', {
             fontFamily: '"Press Start 2P", monospace',
-            fontSize: '13px',
+            fontSize: '14px',
             color: '#00f2fe',
             align: 'center'
         }).setOrigin(0.5);
 
         // Mensaje descriptivo
-        const mensaje = this.add.text(0, -48,
-            '\nHEMOS ALCANZADO EL MÁXIMO RENDIMIENTO DE ENERGÍA.\n\n' +
-            'Las turbinas operan a plena capacidad.\nEl suministro de energía limpia\nalimenta a toda la ciudad.', {
+        const mensaje = this.add.text(0, -53,
+            'La ciudad recibe energía limpia.', {
             fontFamily: 'Outfit, sans-serif',
-            fontSize: '15px',
+            fontSize: '20px',
             color: '#e2e8f0',
-            align: 'center',
-            lineSpacing: 6
+            align: 'center'
         }).setOrigin(0.5);
 
         // Estadísticas finales
-        const stats = this.add.text(0, 100,
+        const stats = this.add.text(0, -9,
             `PUNTUACIÓN FINAL: ${this.puntuacion.toString().padStart(6, '0')}\n` +
-            `BASURA RETIRADA: ${this.basuraRecogida} piezas   TIEMPO: ${Math.floor(this.tiempoSegundos / 60)}m ${this.tiempoSegundos % 60}s`, {
+            `TIEMPO: ${Math.floor(this.tiempoSegundos / 60)}m ${this.tiempoSegundos % 60}s`, {
             fontFamily: '"Press Start 2P", monospace',
-            fontSize: '9px',
+            fontSize: '11px',
             color: '#94a3b8',
             align: 'center',
             lineSpacing: 8
         }).setOrigin(0.5);
+        const resumenBasura = this.crearResumenBasura(12);
 
         // Divisor decorativo
         const divisor = this.add.graphics();
         divisor.lineStyle(2, 0xf1c40f, 0.6);
-        divisor.lineBetween(-260, 140, 260, 140);
+        divisor.lineBetween(-260, 176, 260, 176);
 
         // Botón "VOLVER AL MAPA"
-        const botonMapa = this.add.text(0, 180, '🗺️  VOLVER AL MAPA', {
+        const botonMapa = this.add.text(0, 209, '🗺️  VOLVER AL MAPA', {
             fontFamily: '"Press Start 2P", monospace',
             fontSize: '14px',
             color: '#000000',
@@ -1370,7 +1372,7 @@ class EscenaEnergia extends Phaser.Scene {
             this.tweens.add({ targets: botonMapa, scaleX: 1, scaleY: 1, duration: 100 });
         });
 
-        modal.add([cajaModal, iconoTexto, titulo, subtitulo, mensaje, stats, divisor, botonMapa]);
+        modal.add([cajaModal, iconoTexto, titulo, subtitulo, mensaje, stats, resumenBasura, divisor, botonMapa]);
 
         // Animación de entrada del modal
         this.tweens.add({
@@ -1495,6 +1497,38 @@ class EscenaEnergia extends Phaser.Scene {
     /* =========================================================================
      * PANTALLAS DE FIN DE JUEGO Y MODALES
      * ========================================================================= */
+    crearResumenBasura(y) {
+        const tipos = Array.from(this.basuraRecogidaPorTipo, ([tipo, cantidad]) => `${tipo} × ${cantidad}`);
+        const lineas = [`Piezas retiradas · ${this.basuraRecogida}`];
+        if (tipos.length > 0) {
+            lineas.push(tipos.slice(0, 3).join('   •   '));
+        }
+        if (tipos.length > 3) {
+            lineas.push(tipos.slice(3).join('   •   '));
+        }
+
+        const recogidas = this.add.text(0, 0, lineas.join('\n'), {
+            fontFamily: 'Outfit, sans-serif',
+            fontSize: '22px',
+            color: '#f8fafc',
+            align: 'center',
+            lineSpacing: 3
+        }).setOrigin(0.5, 0);
+
+        const impacto = this.add.text(0, recogidas.height + 10,
+            'Mayor riesgo · Barril con aceite o químicos\n' +
+            'Un derrame puede contaminar el río.', {
+            fontFamily: 'Outfit, sans-serif',
+            fontSize: '21px',
+            color: '#fde68a',
+            align: 'center',
+            lineSpacing: 3,
+            wordWrap: { width: 470 }
+        }).setOrigin(0.5, 0);
+
+        return this.add.container(0, y, [recogidas, impacto]);
+    }
+
     finalizarJuego(victoria) {
         this.juegoTerminado = true;
         this.reproducirSonido('game_over');
@@ -1508,41 +1542,40 @@ class EscenaEnergia extends Phaser.Scene {
 
         const cajaModal = this.add.graphics();
         cajaModal.fillStyle(0x0f1c2e, 0.96);
-        cajaModal.fillRoundedRect(-280, -200, 560, 400, 16);
+        cajaModal.fillRoundedRect(-280, -240, 560, 480, 16);
         cajaModal.lineStyle(3, 0xe74c3c, 1);
-        cajaModal.strokeRoundedRect(-280, -200, 560, 400, 16);
+        cajaModal.strokeRoundedRect(-280, -240, 560, 480, 16);
 
-        const titulo = this.add.text(0, -150, '¡PRESA ATASCADA!', {
+        const titulo = this.add.text(0, -185, '¡PRESA ATASCADA!', {
             fontFamily: '"Press Start 2P", monospace',
             fontSize: '22px',
             color: '#ff4757',
             align: 'center'
         }).setOrigin(0.5);
 
-        const subtitulo = this.add.text(0, -105,
-            'La acumulación de basura obstruyó las turbinas.\nEl suministro de energía limpia ha caído a 0%.', {
+        const subtitulo = this.add.text(0, -134,
+            'La basura obstruyó las turbinas.', {
             fontFamily: 'Outfit, sans-serif',
-            fontSize: '15px',
+            fontSize: '20px',
             color: '#cbd5e1',
-            align: 'center',
-            lineSpacing: 4
+            align: 'center'
         }).setOrigin(0.5);
 
         // Estadísticas finales
-        const statsTexto = this.add.text(0, -15,
+        const statsTexto = this.add.text(0, -76,
             `PUNTUACIÓN FINAL: ${this.puntuacion}\n` +
-            `BASURA RETIRADA: ${this.basuraRecogida} piezas\n` +
             `TIEMPO RESISTIDO: ${Math.floor(this.tiempoSegundos / 60)}m ${this.tiempoSegundos % 60}s\n` +
             `NIVEL ALCANZADO: ${this.nivel}`, {
             fontFamily: '"Press Start 2P", monospace',
-            fontSize: '11px',
+            fontSize: '12px',
             color: '#f8fafc',
             align: 'center',
             lineSpacing: 10
         }).setOrigin(0.5);
+        const resumenBasura = this.crearResumenBasura(-37);
 
         // Botón Reintentar
-        const botonReintentar = this.add.text(0, 80, '🔄 REINTENTAR (ENTER)', {
+        const botonReintentar = this.add.text(0, 147, '🔄 REINTENTAR (ENTER)', {
             fontFamily: '"Press Start 2P", monospace',
             fontSize: '13px',
             color: '#ffffff',
@@ -1555,7 +1588,7 @@ class EscenaEnergia extends Phaser.Scene {
         botonReintentar.on('pointerout', () => botonReintentar.setStyle({ backgroundColor: '#27ae60', color: '#fff' }));
 
         // Botón Salir al Mapa
-        const botonSalir = this.add.text(0, 140, '🚪 VOLVER AL MAPA (ESC)', {
+        const botonSalir = this.add.text(0, 203, '🚪 VOLVER AL MAPA (ESC)', {
             fontFamily: '"Press Start 2P", monospace',
             fontSize: '11px',
             color: '#ffffff',
@@ -1567,7 +1600,7 @@ class EscenaEnergia extends Phaser.Scene {
         botonSalir.on('pointerover', () => botonSalir.setStyle({ backgroundColor: '#e74c3c' }));
         botonSalir.on('pointerout', () => botonSalir.setStyle({ backgroundColor: '#c0392b' }));
 
-        modal.add([fondoOverlay, cajaModal, titulo, subtitulo, statsTexto, botonReintentar, botonSalir]);
+        modal.add([fondoOverlay, cajaModal, titulo, subtitulo, statsTexto, resumenBasura, botonReintentar, botonSalir]);
     }
 
     reiniciarJuego() {

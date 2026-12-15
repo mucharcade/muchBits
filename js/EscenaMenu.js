@@ -13,8 +13,8 @@ class EscenaMenu extends Phaser.Scene {
 
         // Terodáctilo para animar el cielo del menú
         this.load.spritesheet('terodactilo-menu', 'pictures/sala_sbeel_dinosaurios/terodactile.png', {
-            frameWidth: 524,
-            frameHeight: 412
+            frameWidth: 1536,
+            frameHeight: 1536
         });
 
         this.avatarOpciones = ['user_male', 'user_female'];
@@ -208,9 +208,9 @@ class EscenaMenu extends Phaser.Scene {
     // ==========================================
     iniciarTerodactiloVolador() {
         this.terodactilo = this.add.sprite(1100, 75, 'terodactilo-menu', 0)
-            .setDisplaySize(90, 71)
             .setDepth(2)
             .setAlpha(0.85);
+        this.terodactilo.setScale(71 / this.terodactilo.height);
 
         this.terodactilo.play('terodactilo-menu-vuelo');
         this.lanzarVueloTerodactilo();

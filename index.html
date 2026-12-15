@@ -77,6 +77,40 @@
         </main>
     </div>
 
+    <template id="plantilla-bitacora">
+        <dialog class="bitacora" aria-labelledby="titulo-bitacora">
+            <div class="bitacora-paginas">
+                <section class="bitacora-indice" aria-label="Especies">
+                    <h2 id="titulo-bitacora" tabindex="-1" autofocus>Bitácora de campo</h2>
+                    <nav class="bitacora-categorias" aria-label="Categorías de la bitácora">
+                        <button type="button" data-categoria="fauna">Fauna</button>
+                        <button type="button" data-categoria="flora">Flora</button>
+                    </nav>
+                    <ul data-lista-especies></ul>
+                </section>
+                <section class="bitacora-ficha" aria-label="Ficha de la especie">
+                    <button class="bitacora-cerrar" type="button" data-cerrar>Cerrar</button>
+                    <div class="bitacora-imagen">
+                        <canvas width="480" height="240" role="img"></canvas>
+                    </div>
+                    <div class="bitacora-detalle" aria-live="polite" tabindex="0">
+                        <h3 data-nombre-especie></h3>
+                        <p data-imagen-pendiente></p>
+                        <div data-detalles-especie hidden>
+                            <p class="bitacora-cientifico" data-cientifico></p>
+                            <p><strong>Hábitat</strong> <span data-habitat></span></p>
+                            <p><strong>Estado</strong> <span data-estado></span></p>
+                            <p data-descripcion></p>
+                        </div>
+                    </div>
+                    <footer class="bitacora-pie" hidden>
+                        <button type="button" data-finalizar>Finalizar expedición</button>
+                    </footer>
+                </section>
+            </div>
+        </dialog>
+    </template>
+
     <script src="https://cdnjs.cloudflare.com/ajax/libs/phaser/3.60.0/phaser.min.js"></script>
     <script src="js/EscenaMenu.js"></script>
     <script src="js/EscenaJuego.js"></script>
